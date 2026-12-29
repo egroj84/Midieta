@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MiDieta</title>
 <meta name="claude:search" content="Calculadora y diario de dieta en español. Calcula calorías, macros y micronutrientes según tus datos, propone menús con cantidades, lista de la compra, diario de comidas y control de peso. Parecida a un contador de calorías.">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzNmYTY2YSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzE3NTQzNyIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0idXJsKCNiZykiLz4KPGcgdHJhbnNmb3JtPSJyb3RhdGUoMTQgMjU2IDI3MCkiPgo8cGF0aCBkPSJNMjU2IDc4QzIwNCA3OCAxODQgMTI4IDE3MCAxODBDMTU2IDIyOCAxMTIgMjYyIDExMiAzMjhDMTEyIDQwOCAxNzYgNDUwIDI1NiA0NTBTNDAwIDQwOCA0MDAgMzI4QzQwMCAyNjIgMzU2IDIyOCAzNDIgMTgwQzMyOCAxMjggMzA4IDc4IDI1NiA3OFoiIGZpbGw9IiMxNDQzMmMiIG9wYWNpdHk9Ii4zNSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTAgMTQpIi8+CjxwYXRoIGQ9Ik0yNTYgNzhDMjA0IDc4IDE4NCAxMjggMTcwIDE4MEMxNTYgMjI4IDExMiAyNjIgMTEyIDMyOEMxMTIgNDA4IDE3NiA0NTAgMjU2IDQ1MFM0MDAgNDA4IDQwMCAzMjhDNDAwIDI2MiAzNTYgMjI4IDM0MiAxODBDMzI4IDEyOCAzMDggNzggMjU2IDc4WiIgZmlsbD0iIzJmNWQyNyIvPgo8cGF0aCBkPSJNMjU2IDEwMEMyMTggMTAwIDIwNCAxNDIgMTkxIDE4OEMxNzcgMjM4IDEzNCAyNzAgMTM0IDMyOEMxMzQgMzk0IDE4OCA0MjggMjU2IDQyOFMzNzggMzk0IDM3OCAzMjhDMzc4IDI3MCAzMzUgMjM4IDMyMSAxODhDMzA4IDE0MiAyOTQgMTAwIDI1NiAxMDBaIiBmaWxsPSIjZDllODdhIi8+CjxwYXRoIGQ9Ik0yNTYgMTI0QzIyOCAxMjQgMjE4IDE2MCAyMDggMTk2QzE5NSAyNDQgMTU2IDI3NiAxNTYgMzI4QzE1NiAzODAgMjAxIDQwNiAyNTYgNDA2UzM1NiAzODAgMzU2IDMyOEMzNTYgMjc2IDMxNyAyNDQgMzA0IDE5NkMyOTQgMTYwIDI4NCAxMjQgMjU2IDEyNFoiIGZpbGw9IiNmM2YyYjQiLz4KPGNpcmNsZSBjeD0iMjU2IiBjeT0iMzIyIiByPSI2OCIgZmlsbD0iIzhhNGYyNSIvPgo8ZWxsaXBzZSBjeD0iMjM0IiBjeT0iMjk4IiByeD0iMjIiIHJ5PSIxNSIgZmlsbD0iI2M5OGE1NSIgdHJhbnNmb3JtPSJyb3RhdGUoLTM1IDIzNCAyOTgpIi8+CjwvZz4KPHBhdGggZD0iTTM1MiAxMDBDMzY4IDU4IDQxMCA0NiA0NDggNTRDNDQ2IDk2IDQxMCAxMjYgMzY2IDExOFoiIGZpbGw9IiNiZmU1NmIiLz4KPC9zdmc+Cg==">
@@ -29,6 +29,12 @@ nav button{flex:1;min-width:0;max-width:125px;background:none;border:0;color:var
 .nut{margin:8px 0}.nut div:first-child{display:flex;justify-content:space-between;font-size:13px;gap:8px}
 table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 2px;border-bottom:1px solid var(--li);vertical-align:top}td+td{text-align:right;white-space:nowrap}
 section{display:none}section.on{display:block}
+body{padding-top:env(safe-area-inset-top)}main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+nav{padding:6px 4px calc(8px + env(safe-area-inset-bottom));gap:2px;box-shadow:0 -4px 16px #0002}
+nav button,nav button.on{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px;padding:6px 0;border-radius:14px;box-shadow:none;font-size:13px;white-space:nowrap;letter-spacing:-.2px}
+nav button span{font-size:27px;line-height:1.1;pointer-events:none}
+nav button.on{background:var(--ac);color:var(--acx)}
+@media(max-width:360px){nav button{font-size:11px}nav button span{font-size:23px}}
 </style>
 </head>
 <body>
@@ -79,7 +85,7 @@ section{display:none}section.on{display:block}
 <div class="row"><button id="addw">Guardar peso</button></div></div><div id="wlist"></div>
 </section>
 </main>
-<nav><button data-s="perfil" class="on">Datos</button><button data-s="obj">Objetivos</button><button data-s="menu">Menú</button><button data-s="guia">Guía</button><button data-s="diario">Diario</button><button data-s="peso">Peso</button></nav>
+<nav><button data-s="perfil" class="on"><span aria-hidden="true">👤</span>Datos</button><button data-s="obj"><span aria-hidden="true">🎯</span>Objetivos</button><button data-s="menu"><span aria-hidden="true">🍽️</span>Menú</button><button data-s="guia"><span aria-hidden="true">📘</span>Guía</button><button data-s="diario"><span aria-hidden="true">📝</span>Diario</button><button data-s="peso"><span aria-hidden="true">⚖️</span>Peso</button></nav>
 
 <script>
 // nombre|tipo(a=animal,v=vegetariano,g=vegano)|kcal,P,C,G,fibra,Ca,Fe,Mg,Zn,K,vitA,vitC,vitD,vitE,B12,folato  (por 100 g, aproximado)
@@ -254,7 +260,7 @@ function renderW(){
 function show(s){document.querySelectorAll('section').forEach(e=>e.classList.toggle('on',e.id==='s-'+s));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));if(s==='obj')renderObj();if(s==='menu')renderMenu();if(s==='guia')renderG();if(s==='diario')renderDay();if(s==='peso')renderW();scrollTo(0,0)}
 function loadForm(){if(S.p)F.forEach(k=>$(k).value=S.p[k]??$(k).value)}
 
-document.querySelector('nav').onclick=e=>e.target.dataset.s&&show(e.target.dataset.s);
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.s)};
 $('calc').onclick=()=>{const p=Object.fromEntries(F.map(k=>[k,$(k).value])),m=valid(p);$('err').textContent=m;if(m)return;S.p=p;S.adj=0;S.adjAt='';week=[];save();show('obj')};
 $('gen1').onclick=()=>gen(1);$('gen7').onclick=()=>gen(7);
 $('menu').onclick=e=>{const n=e.target.dataset.use;if(n==null)return;(S.log[today()]??=[]).push(...week[n].flatMap(m=>m.items.map(i=>({...i}))));save();e.target.textContent='Copiado ✓';e.target.disabled=true};
