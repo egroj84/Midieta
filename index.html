@@ -142,6 +142,7 @@ Almendras|g|579,21,22,50,12.5,269,3.7,270,3.1,733,0,0,0,25,0,44
 Semillas de calabaza|g|560,30,11,49,6,46,8.8,590,7.8,800,1,2,0,2,0,58
 Proteína de suero en polvo|v|390,78,8,6,0,400,1,90,2,500,0,0,0,0,1,20
 Proteína vegetal en polvo|g|380,78,6,6,4,100,8,80,3,200,0,0,0,0,0,30
+Cebolla|g|40,1.1,9,.1,1.7,23,.2,10,.2,146,0,7,0,0,0,19
 Chocolate negro 85%|g|598,9,30,46,11,70,12,230,3.3,715,0,0,0,.6,0,10`;
 const BASE=RAW.split('\n').map(l=>{const[n,t,v]=l.split('|');return{n,t,v:v.split(',').map(Number)}});
 const MIC=[['Fibra','g',4],['Calcio','mg',5],['Hierro','mg',6],['Magnesio','mg',7],['Zinc','mg',8],['Potasio','mg',9],['Vitamina A','µg',10],['Vitamina C','mg',11],['Vitamina D','µg',12],['Vitamina E','mg',13],['Vitamina B12','µg',14],['Folato','µg',15]];
@@ -197,11 +198,58 @@ function renderObj(){
   <p class="mu">Referencias para adultos sanos de EFSA (sodio y azúcares: OMS). No valen para embarazo, lactancia ni enfermedades. Si tienes alguna o tomas medicación, revisa el plan con tu médico o un dietista-nutricionista.</p></div>`;
 }
 
-// ---- menús: [alimento, rol] con rol P, C, G (se ajustan) o gramos fijos
-const T={
-des:[[['Queso fresco batido 0%','P'],['Avena','C'],['Nueces','G'],['Fresas',150]],[['Huevo','P'],['Pan integral','C'],['Aceite de oliva virgen extra','G'],['Tomate',100],['Kiwi',100]],[['Yogur griego natural','P'],['Avena','C'],['Almendras','G'],['Plátano',100]],[['Bebida de soja enriquecida',250],['Yogur de soja enriquecido','P'],['Avena','C'],['Semillas de calabaza','G'],['Kiwi',100]],[['Tofu firme','P'],['Pan integral','C'],['Aguacate','G'],['Tomate',100],['Naranja',150]]],
-snack:[[['Queso fresco batido 0%','P'],['Manzana',150],['Almendras','G']],[['Yogur de soja enriquecido','P'],['Plátano',100],['Nueces','G']],[['Atún al natural (lata)','P'],['Pan integral','C'],['Tomate',80]],[['Yogur griego natural','P'],['Fresas',150],['Chocolate negro 85%',10]]],
-main:[[['Pechuga de pollo (cruda)','P'],['Arroz integral (crudo)','C'],['Aceite de oliva virgen extra','G'],['Brócoli',200],['Zanahoria',80]],[['Merluza','P'],['Patata (cruda)','C'],['Aceite de oliva virgen extra','G'],['Judías verdes',200],['Naranja',150]],[['Salmón','P'],['Boniato (crudo)','C'],['Aceite de oliva virgen extra','G'],['Espinacas',150]],[['Ternera magra (cruda)','P'],['Pasta (cruda)','C'],['Aceite de oliva virgen extra','G'],['Tomate',200],['Champiñones',100]],[['Pavo, pechuga (crudo)','P'],['Quinoa (cruda)','C'],['Aguacate','G'],['Pimiento rojo',120],['Lechuga',80]],[['Huevo','P'],['Patata (cruda)','C'],['Aceite de oliva virgen extra','G'],['Calabacín',200],['Pimiento rojo',80]],[['Sardinas en aceite (escurridas)','P'],['Pan integral','C'],['Aceite de oliva virgen extra','G'],['Tomate',150],['Lechuga',80]],[['Soja texturizada (seca)','P'],['Pasta (cruda)','C'],['Aceite de oliva virgen extra','G'],['Tomate',200],['Zanahoria',80]],[['Tofu firme','P'],['Arroz integral (crudo)','C'],['Aceite de oliva virgen extra','G'],['Brócoli',200],['Pimiento rojo',80]],[['Seitán','P'],['Lentejas cocidas','C'],['Aceite de oliva virgen extra','G'],['Espinacas',150]],[['Soja texturizada (seca)','P'],['Garbanzos cocidos','C'],['Aceite de oliva virgen extra','G'],['Espinacas',150],['Tomate',100]]]};
+// platos: tipo | nombre | minutos | ingredientes (clave:P, C o G se ajustan; número = gramos fijos) | pasos
+const K={pollo:'Pechuga de pollo (cruda)',pavo:'Pavo, pechuga (crudo)',ternera:'Ternera magra (cruda)',lomo:'Lomo de cerdo (crudo)',merluza:'Merluza',salmon:'Salmón',atun:'Atún al natural (lata)',sardina:'Sardinas en aceite (escurridas)',huevo:'Huevo',claras:'Claras de huevo',queso:'Queso fresco batido 0%',griego:'Yogur griego natural',soja:'Bebida de soja enriquecida',yogsoja:'Yogur de soja enriquecido',tofu:'Tofu firme',texturizada:'Soja texturizada (seca)',seitan:'Seitán',lentejas:'Lentejas cocidas',garbanzos:'Garbanzos cocidos',arroz:'Arroz integral (crudo)',pasta:'Pasta (cruda)',quinoa:'Quinoa (cruda)',pan:'Pan integral',avena:'Avena',patata:'Patata (cruda)',boniato:'Boniato (crudo)',aove:'Aceite de oliva virgen extra',aguacate:'Aguacate',nueces:'Nueces',almendras:'Almendras',pipas:'Semillas de calabaza',chocolate:'Chocolate negro 85%',platano:'Plátano',manzana:'Manzana',naranja:'Naranja',kiwi:'Kiwi',fresas:'Fresas',tomate:'Tomate',lechuga:'Lechuga',espinacas:'Espinacas',brocoli:'Brócoli',zanahoria:'Zanahoria',pimiento:'Pimiento rojo',calabacin:'Calabacín',judias:'Judías verdes',champi:'Champiñones',cebolla:'Cebolla'};
+const DISHES=`des|Porridge de avena con fruta y queso batido|8|queso:P avena:C pipas:G platano:80 fresas:80|Cuece la avena con agua y canela 3-4 min.;Deja templar y mezcla con el queso batido.;Corona con la fruta troceada y las semillas.
+des|Tortitas de avena y plátano|15|claras:P avena:C aove:G platano:100 fresas:80|Tritura la avena, las claras, medio plátano y canela.;Cuaja porciones en sartén antiadherente con unas gotas de aceite, 1-2 min por lado.;Sirve con el resto de la fruta.
+des|Avena nocturna con kiwi|5|queso:P avena:C pipas:G kiwi:120|Mezcla en un tarro la avena, el queso batido y un chorrito de agua.;Deja en la nevera toda la noche.;Añade el kiwi y las semillas al servir.
+des|Bizcocho de avena en taza|6|claras:P avena:C aove:G manzana:120|Mezcla claras, avena molida, canela y levadura en una taza grande.;Añade manzana en dados.;Microondas 2-3 min hasta que cuaje.
+des|Tostadas con huevo, tomate y fruta|12|huevo:P pan:C aove:G tomate:100 kiwi:100|Tuesta el pan y ralla el tomate encima.;Haz el huevo a la plancha o poché.;Aliña con el aceite y toma la fruta aparte.
+des|Tostadas de tofu revuelto y aguacate|12|tofu:P pan:C aguacate:G tomate:100 naranja:150|Desmenuza el tofu y saltéalo con cúrcuma y pimienta.;Monta las tostadas con aguacate chafado y el tofu.;Acompaña con tomate y naranja.
+des|Bol de soja, avena y frutos secos|5|yogsoja:P avena:C nueces:G soja:200 fresas:100|Mezcla el yogur con la bebida de soja y la avena.;Reposa 5 min y añade fruta y nueces.
+des|Revuelto de tofu con gachas de fruta|15|tofu:P avena:C aove:G espinacas:60 platano:100|Saltea el tofu desmenuzado con espinacas y cúrcuma.;Cuece aparte la avena con agua y canela y añade el plátano.
+snack|Copa de queso batido y fruta|3|queso:P pipas:G fresas:150 manzana:60|Alterna en un vaso el queso batido y la fruta.;Termina con las semillas y canela.
+snack|Helado rápido de plátano|5|queso:P platano:100 pipas:G|Congela el plátano en rodajas.;Tritúralo con el queso batido y cacao si te gusta.
+snack|Manzana asada con crema de queso|8|queso:P manzana:180 nueces:G|Asa la manzana en el microondas 4 min con canela.;Cubre con el queso batido y las nueces.
+snack|Ensaladilla ligera de atún|20|atun:P patata:150 aove:G tomate:100 zanahoria:60|Cuece patata y zanahoria en dados.;Mezcla con el atún, el tomate, el aceite y limón.
+snack|Tosta de atún y tomate|7|atun:P pan:C aove:G tomate:100|Tuesta el pan.;Cubre con tomate, atún y orégano.
+snack|Yogur griego con fresas y chocolate|3|griego:P fresas:150 chocolate:10|Lava las fresas.;Sirve con el yogur y el chocolate picado.
+snack|Yogur de soja con plátano y nueces|3|yogsoja:P platano:100 nueces:G|Corta el plátano y mézclalo todo.
+snack|Brochetas de tofu y fruta|12|tofu:P manzana:100 fresas:80 pipas:G|Dora el tofu en dados.;Ensártalo con la fruta y espolvorea semillas.
+des|Porridge cremoso de plátano y canela|8|queso:P avena:C aove:G platano:120|Cuece la avena con agua y canela 3-4 min.;Añade medio plátano chafado.;Mezcla con el queso batido y decora con el resto.
+des|Bol de avena con naranja y fresas|5|queso:P avena:C aove:G naranja:100 fresas:80|Remoja la avena 5 min en agua caliente.;Mezcla con el queso batido.;Añade la fruta troceada.
+snack|Mousse de queso batido con fresas|5|queso:P fresas:180 kiwi:80|Tritura la mitad de las fresas y mézclalas con el queso.;Decora con el resto de la fruta.
+main|Hamburguesa casera de ternera con patatas al horno|35|ternera:P patata:C aove:G tomate:120 lechuga:80 cebolla:40 naranja:130|Corta la patata en gajos y hornea 30 min con pimentón.;Pica la ternera, sazona con ajo y perejil y forma la hamburguesa.;Hazla a la plancha 4 min por lado.;Sirve con lechuga, tomate y cebolla.
+main|Albóndigas de ternera en salsa de tomate con arroz|40|ternera:P arroz:C aove:G tomate:200 cebolla:70 zanahoria:60 manzana:120|Pica la carne con ajo y perejil y forma bolitas.;Dóralas y resérvalas.;Sofríe cebolla y zanahoria, añade el tomate.;Guisa las albóndigas 15 min y sirve con arroz.
+main|Estofado de ternera con patata y judías|45|ternera:P patata:C aove:G cebolla:80 zanahoria:100 judias:120 kiwi:100|Dora la carne en dados.;Añade cebolla, zanahoria, laurel y agua; 25 min.;Incorpora patata y judías y cuece 15 min más.
+main|Pavo al curry con calabacín y arroz|30|pavo:P arroz:C aove:G calabacin:150 cebolla:70 manzana:120|Cuece el arroz.;Saltea cebolla y calabacín.;Añade el pavo en dados con curry y un poco de agua; 10 min.
+main|Fajitas de pavo en lechuga con boniato|30|pavo:P boniato:C aove:G pimiento:100 cebolla:80 lechuga:100 naranja:130|Asa el boniato en dados.;Saltea el pavo en tiras con pimiento, cebolla, comino y pimentón.;Rellena las hojas de lechuga.
+main|Solomillo adobado con verduras asadas y patata|40|lomo:P patata:C aove:G pimiento:100 calabacin:120 cebolla:60 kiwi:100|Adoba la carne con ajo, pimentón y orégano.;Asa patata y verduras a 200 ºC, 30 min.;Marca la carne a la plancha y sirve.
+main|Pollo en salsa de champiñones con patata|35|pollo:P patata:C aove:G champi:150 cebolla:70 judias:100 fresas:150|Dora el pollo y resérvalo.;Sofríe cebolla y champiñones con un poco de agua.;Devuelve el pollo y guisa 10 min.;Sirve con patata cocida.
+main|Pollo al limón y ajo con arroz y brócoli|30|pollo:P arroz:C aove:G brocoli:180 zanahoria:80 cebolla:50 naranja:130|Cuece el arroz.;Marina el pollo con limón, ajo y orégano 10 min y hazlo a la plancha.;Cuece el brócoli y la zanahoria al vapor.;Sirve con el aceite en crudo; la naranja de postre.
+main|Curry suave de pollo con arroz|35|pollo:P arroz:C aove:G cebolla:80 pimiento:100 espinacas:80 manzana:120|Sofríe cebolla y pimiento.;Añade el pollo en dados con curry y dóralo.;Agrega un vaso de agua y las espinacas; 10 min.;Sirve con el arroz; la manzana de postre.
+main|Pollo al horno con boniato y pimientos|40|pollo:P boniato:C aove:G pimiento:120 cebolla:80 lechuga:80 kiwi:100|Horno a 200 ºC.;Asa boniato, pimiento y cebolla 15 min.;Añade el pollo con pimentón y ajo y hornea 20 min.;Acompaña con lechuga; kiwi de postre.
+main|Brochetas de pollo con patata especiada|35|pollo:P patata:C aove:G calabacin:150 pimiento:80 naranja:130|Cuece la patata 10 min y dórala con pimentón.;Ensarta pollo, calabacín y pimiento.;Hazlo a la plancha 12 min, girando.
+main|Merluza en salsa verde con patata|30|merluza:P patata:C aove:G cebolla:60 judias:150 kiwi:100|Sofríe ajo y cebolla en el aceite.;Añade patata en rodajas, agua y perejil; 15 min.;Coloca la merluza encima y cuece 6 min.;Sirve con las judías.
+main|Merluza al horno sobre verduras|35|merluza:P boniato:C aove:G calabacin:150 tomate:120 cebolla:60 manzana:120|Hornea boniato y verduras en láminas 20 min a 190 ºC.;Pon la merluza encima con limón y hornea 12 min.
+main|Arroz salteado con atún y verduras|25|atun:P arroz:C aove:G cebolla:60 zanahoria:80 champi:100 naranja:130|Cuece el arroz.;Saltea cebolla, zanahoria y champiñones.;Añade arroz y atún y saltea 3 min.
+main|Ensalada templada de patata y atún|25|atun:P patata:C aove:G tomate:150 lechuga:80 cebolla:40 fresas:150|Cuece la patata con piel.;Trocéala templada con las verduras y el atún.;Aliña con aceite, vinagre y orégano.
+main|Boniato relleno de atún|20|atun:P boniato:C aove:G tomate:100 espinacas:80 kiwi:100|Asa el boniato en el microondas 8-10 min.;Ábrelo y rellena con atún, tomate y espinacas.
+main|Tomates rellenos de arroz y atún|30|atun:P arroz:C aove:G tomate:250 lechuga:80 manzana:120|Cuece el arroz.;Vacía los tomates y mezcla la pulpa con arroz y atún.;Rellena y sirve frío o gratinado.
+main|Tortilla de patata y calabacín al horno|40|huevo:P patata:C aove:G calabacin:150 cebolla:60 tomate:120 naranja:130|Cocina patata, cebolla y calabacín en el microondas 8 min.;Mezcla con el huevo batido.;Cuaja en sartén u horno.;Acompaña con tomate aliñado.
+main|Tortilla de claras con verduras y arroz|25|claras:P arroz:C aove:G champi:120 espinacas:100 pimiento:80 manzana:120|Cuece el arroz.;Saltea las verduras.;Añade las claras y cuaja la tortilla.;Sirve con el arroz.
+main|Huevos a la flamenca ligeros|30|huevo:P patata:C aove:G tomate:200 pimiento:80 judias:100 naranja:130|Dora la patata en dados.;Haz un sofrito con tomate, pimiento y judías.;Casca los huevos encima y tapa 5 min.
+main|Chili de soja con arroz|35|texturizada:P arroz:C aove:G tomate:200 cebolla:80 pimiento:100 kiwi:100|Hidrata la soja 10 min en caldo y escúrrela.;Sofríe cebolla y pimiento, añade la soja, comino y pimentón.;Agrega el tomate y cuece 15 min.;Sirve con el arroz.
+main|Boloñesa de soja con patata|30|texturizada:P patata:C aove:G tomate:200 zanahoria:80 cebolla:60 manzana:120|Hidrata la soja.;Sofríe cebolla y zanahoria, añade soja, tomate y orégano; 15 min.;Sirve sobre patata cocida.
+main|Wok de tofu con arroz y verduras|25|tofu:P arroz:C aove:G brocoli:150 zanahoria:80 pimiento:80 naranja:130|Cuece el arroz.;Dora el tofu en dados y resérvalo.;Saltea las verduras, devuelve el tofu y añade jengibre.
+main|Tofu al pimentón con boniato|35|tofu:P boniato:C aove:G calabacin:150 cebolla:60 lechuga:80 kiwi:100|Asa el boniato en dados 25 min.;Marina el tofu con pimentón y ajo y dóralo.;Saltea calabacín y cebolla y sirve con lechuga.
+main|Pasta con pollo y champiñones|25|pollo:P pasta:C aove:G champi:150 cebolla:60 espinacas:80 manzana:120|Cuece la pasta.;Saltea cebolla, champiñones y pollo en tiras.;Mezcla con espinacas y un poco de agua de cocción.
+main|Ternera salteada con pimientos y arroz|25|ternera:P arroz:C aove:G pimiento:150 cebolla:80 naranja:130|Cuece el arroz.;Saltea la ternera a fuego fuerte y resérvala.;Saltea las verduras, devuelve la carne y sirve.
+main|Salmón al horno con quinoa y espinacas|30|salmon:P quinoa:C aove:G espinacas:150 tomate:100 kiwi:100|Cuece la quinoa 15 min.;Hornea el salmón 12 min con limón y eneldo.;Sirve sobre espinacas y tomate.
+main|Pavo a la plancha con ensalada de garbanzos|15|pavo:P garbanzos:C aove:G tomate:150 lechuga:80 cebolla:40 naranja:130|Haz el pavo a la plancha con ajo.;Mezcla garbanzos y verduras y aliña con limón y comino.
+main|Lomo con puré de boniato|30|lomo:P boniato:C aove:G judias:150 champi:100 manzana:120|Cuece el boniato y cháfalo.;Marca el lomo en filetes.;Saltea judías y champiñones.
+main|Sardinas con pan y ensalada|10|sardina:P pan:C aove:G tomate:200 pimiento:80 fresas:150|Trocea las verduras y aliña.;Sirve con las sardinas sobre el pan tostado.
+main|Seitán guisado con lentejas|30|seitan:P lentejas:C aove:G zanahoria:100 cebolla:80 espinacas:80 naranja:130|Sofríe cebolla y zanahoria.;Añade seitán, pimentón, lentejas y un poco de agua.;Cuece 12 min y agrega las espinacas.`.split('\n').map(l=>{const[type,name,min,ing,steps]=l.split('|');return{type,name,min,steps:steps.split(';'),items:ing.split(' ').map(x=>{const[k,v]=x.split(':');return[K[k],isNaN(v)?v:+v]})}});
 const SHIFT={day:{3:['Desayuno','Comida','Cena'],4:['Desayuno','Comida','Merienda','Cena'],5:['Desayuno','Media mañana','Comida','Merienda','Cena']},
 night:{3:['Al levantarte (15 h)','Antes del turno (21 h)','Al salir (7 h)'],4:['Al levantarte (15 h)','Antes del turno (21 h)','Durante el turno (2 h)','Al salir (7 h)'],5:['Al levantarte (15 h)','Tarde (18 h)','Antes del turno (21 h)','Durante el turno (2 h)','Al salir (7 h)']}};
 // tipo y peso calórico de cada toma, en el orden de SHIFT
@@ -220,7 +268,7 @@ function solve(items,goal,diet,boost){
     let num=0,den=0;for(let k=0;k<4;k++){const a=o.f.v[k]/100;num+=W[k]*a*(G[k]-tot[k]);den+=W[k]*a*a}
     if(o.role==='B'){const a=o.f.v[1]/100;num-=.00002;den+=W[1]*a*a*.3}
     const max=MAX[o.f.n]||{G:60,P:350,C:450,B:o.f.n===CLARA?300:o.f.n===QUESO?300:40}[o.role];
-    o.g=Math.max(0,Math.min(max,o.g+num/(den||1)))}
+    o.g=Math.max(o.role==='G'?(o.f.n==='Aguacate'?40:5):0,Math.min(max,o.g+num/(den||1)))}
   return q.map(o=>({n:o.f.n,g:o.role?Math.round(o.g/5)*5:o.g})).filter(o=>o.g>0);
 }
 // producto de cada súper (nombres del comparador finditapp.es y catálogos consultados, diciembre 2026)
@@ -232,30 +280,26 @@ dia:{[POLLO]:'Pechuga de pollo Dia Nuestra Alacena',[CLARA]:'Claras de huevo pas
 alcampo:{[POLLO]:'Pechugas de pollo ultracongeladas LAGO 1 kg',[CLARA]:'Clara de huevo FACILISSIMO 1 l',[ATUN]:'Atún al natural PRODUCTO ALCAMPO 130 g',[AVENA]:'Copos de avena integrales PRODUCTO ALCAMPO 500 g',[ARROZ]:'Arroz integral PRODUCTO ALCAMPO 1 kg',[AOVE]:'Aceite de oliva virgen extra FINCA CASA NUEVA'},
 aldi:{[QUESO]:'Queso fresco batido desnatado 0%',[ATUN]:'Atún claro al natural',[AVENA]:'Copos de avena gruesos',[ARROZ]:'Arroz integral',[AOVE]:'Aceite de oliva virgen extra'}};
 const SHOPN={mercadona:'Mercadona',carrefour:'Carrefour',dia:'Dia',alcampo:'Alcampo',aldi:'Aldi'};
-const FRESH=['Patata (cruda)','Boniato (crudo)','Plátano','Manzana','Naranja','Kiwi','Fresas','Tomate','Lechuga','Espinacas','Brócoli','Zanahoria','Pimiento rojo','Calabacín','Judías verdes','Champiñones','Aguacate'];
+const MEAT=['Ternera magra (cruda)','Pavo, pechuga (crudo)','Lomo de cerdo (crudo)','Salmón','Huevo'];
+const FRESH=['Cebolla','Patata (cruda)','Boniato (crudo)','Plátano','Manzana','Naranja','Kiwi','Fresas','Tomate','Lechuga','Espinacas','Brócoli','Zanahoria','Pimiento rojo','Calabacín','Judías verdes','Champiñones','Aguacate'];
 const shop=()=>SHOP[$('shop').value];
-const prod=n=>{const s=shop();return s?`<div class="mu">${s[n]||(FRESH.includes(n)?'Fresco, del propio '+SHOPN[$('shop').value]:'Sin producto confirmado')}</div>`:''};
-// plantillas solo con productos confirmados del súper y frescos
-function shopOpts(type,diet){
-  const s=shop(),ok=n=>s[n]&&okDiet(find(n),diet),fat=s['Semillas de calabaza']?['Semillas de calabaza',AOVE]:[AOVE],out=[];
-  const veg=[['Brócoli','Zanahoria'],['Judías verdes','Tomate'],['Espinacas','Champiñones'],['Calabacín','Pimiento rojo'],['Lechuga','Tomate']];
-  if(type==='main')[POLLO,MERLU,ATUN,'Huevo','Tofu firme','Soja texturizada (seca)'].filter(ok).forEach((p,i)=>[ARROZ,'Patata (cruda)','Boniato (crudo)'].forEach((c,j)=>{const v=veg[(i+j)%5];out.push([[p,'P'],[c,'C'],[AOVE,'G'],[v[0],180],[v[1],100]])}));
-  if(type==='des')[QUESO,CLARA,'Huevo','Tofu firme'].filter(ok).forEach(p=>['Plátano','Kiwi','Fresas','Naranja'].forEach(f=>out.push([[p,'P'],[AVENA,'C'],[fat[0],'G'],[f,120]])));
-  if(type==='snack')[QUESO,'Tofu firme',ATUN].filter(ok).forEach(p=>['Manzana','Plátano','Fresas'].forEach(f=>out.push(p===ATUN?[[p,'P'],['Patata (cruda)',150],[AOVE,'G'],['Tomate',120]]:[[p,'P'],[f,150],[fat[0],'G']])));
-  return out;
-}
+const prod=n=>{const s=shop();return s?`<div class="mu">${s[n]||(FRESH.includes(n)?'Fresco, del propio '+SHOPN[$('shop').value]:MEAT.includes(n)?'Sección de frescos de '+SHOPN[$('shop').value]+' (sin nombre confirmado)':'Sin producto confirmado')}</div>`:''};
+// platos válidos según dieta y, si hay súper elegido, solo con sus productos confirmados y frescos
+function dishes(type,diet){const sh=shop();return DISHES.filter(d=>d.type===type&&d.items.every(([n])=>okDiet(find(n),diet)&&(!sh||sh[n]||FRESH.includes(n)||MEAT.includes(n))))}
 function dayMenu(used){
   const p=S.p,t=plan(p),names=SHIFT[p.shift][p.meals];
   return SLOTS[p.shift][p.meals].map(([type,sh],i)=>{
     const sh_=shop();
-    let opts=sh_?shopOpts(type,p.diet):T[type].filter(m=>m.every(([n])=>okDiet(find(n),p.diet)));
-    const fresh=opts.filter(o=>!used.has(JSON.stringify(o)));if(fresh.length)opts=fresh;
-    const m=opts[Math.random()*opts.length|0];used.add(JSON.stringify(m));
-    return{name:names[i],items:solve(m,[0,t.prot*sh,t.carb*sh,t.fat*sh],p.diet,sh_?[CLARA,QUESO].find(n=>sh_[n]&&okDiet(find(n),p.diet))||null:'')}});
+    const opts_=dishes(type,p.diet);let opts=opts_;
+    const fresh=opts_.filter(o=>!used.has(o.name));if(fresh.length)opts=fresh;
+    const m=opts[Math.random()*opts.length|0];used.add(m.name);
+    return{name:names[i],dish:m,items:solve(m.items,[0,t.prot*sh,t.carb*sh,t.fat*sh],p.diet,sh_?[CLARA,QUESO].find(n=>sh_[n]&&okDiet(find(n),p.diet))||null:'')}});
 }
 function totals(items){const s=Array(16).fill(0),m={};for(const i of items){const f=i.food||foods().find(f=>f.n===i.n);if(!f)continue;for(let k=0;k<16;k++){s[k]+=(f.v[k]||0)*i.g/100}}return s}
 let week=[];
-const mealHtml=(m)=>{const s=totals(m.items);return`<h3>${m.name} · ${r(s[0])} kcal</h3><table>${m.items.map(i=>`<tr><td>${i.n}${prod(i.n)}</td><td>${i.g} g</td></tr>`).join('')}</table>`};
+const mealHtml=(m)=>{const t=totals(m.items),boost=m.items.filter(i=>!m.dish.items.some(([n])=>n===i.n));
+  return`<h3>${m.name} · ${r(t[0])} kcal</h3><div style="font-weight:700;font-size:16px">${m.dish.name}</div><div class="mu">${m.dish.min} min · P ${r(t[1])} g · H ${r(t[2])} g · G ${r(t[3])} g</div><table>${m.items.map(i=>`<tr><td>${i.n}${prod(i.n)}</td><td>${i.g} g</td></tr>`).join('')}</table>
+  <details><summary style="padding:8px 0;color:var(--ac);font-weight:600">👩‍🍳 Cómo prepararlo</summary><ol>${m.dish.steps.map(x=>`<li>${x}</li>`).join('')}${boost.length?`<li>Para llegar a tu proteína, añade ${boost.map(i=>i.n.toLowerCase()).join(' y ')} como acompañamiento o postre.</li>`:''}</ol><div class="mu">Especias, ajo, limón, vinagre y sal al gusto.</div></details>`};
 function renderMenu(){
   if(!S.p){$('menu').innerHTML=need;return}
   if(!week.length){$('menu').innerHTML='';return}
@@ -267,7 +311,7 @@ function renderMenu(){
   $('menu').innerHTML=h+'<p class="mu">Cantidades en crudo salvo donde se indica. Valores nutricionales aproximados.'+(shop()?' Surtido consultado en diciembre de 2026: puede variar según la tienda.':'')+'</p>';
 }
 function gen(n){if(!S.p)return renderMenu();
-  if(shop()&&!['des','main','snack'].every(t=>shopOpts(t,S.p.diet).length)){week=[];$('menu').innerHTML=`<div class="warn">No tengo suficientes productos veganos confirmados en ${SHOPN[$('shop').value]}. Elige «Cualquiera» o Mercadona.</div>`;return}const used=new Set();week=[];for(let i=0;i<n;i++){if(used.size>10)used.clear();week.push(dayMenu(used))}renderMenu()}
+  if(shop()&&!['des','main','snack'].every(t=>dishes(t,S.p.diet).length)){week=[];$('menu').innerHTML=`<div class="warn">No tengo suficientes productos veganos confirmados en ${SHOPN[$('shop').value]}. Elige «Cualquiera» o Mercadona.</div>`;return}const used=new Set();week=[];for(let i=0;i<n;i++){if(used.size>22)used.clear();week.push(dayMenu(used))}renderMenu()}
 
 function fillFoods(){const v=$('food').value;$('food').innerHTML=foods().map((f,i)=>[f.n,i]).sort((a,b)=>a[0].localeCompare(b[0],'es')).map(([n,i])=>`<option value="${i}">${esc(n)}</option>`).join('');if(v)$('food').value=v}
 function renderDay(){
