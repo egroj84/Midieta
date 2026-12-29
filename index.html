@@ -64,7 +64,7 @@ nav button.on{background:var(--ac);color:var(--acx)}
 </section>
 
 <section id="s-obj"><div id="obj"></div></section>
-<section id="s-menu"><div class="card"><h2>Menú propuesto</h2><label>Supermercado<select id="shop"><option value="">Cualquiera</option><option value="mercadona">Mercadona</option><option value="carrefour">Carrefour</option><option value="dia">Dia</option><option value="alcampo">Alcampo</option><option value="aldi">Aldi</option></select></label>
+<section id="s-menu"><div class="card"><h2>Menú propuesto <span class="mu">· versión 5</span></h2><label>Supermercado<select id="shop"><option value="">Cualquiera</option><option value="mercadona">Mercadona</option><option value="carrefour">Carrefour</option><option value="dia">Dia</option><option value="alcampo">Alcampo</option><option value="aldi">Aldi</option></select></label>
 <div class="row"><button id="gen1">Menú de un día</button><button class="sec" id="gen7">Semana + compra</button></div></div><div id="menu"></div></section>
 
 <section id="s-guia"><div id="guia"></div></section>
@@ -299,7 +299,7 @@ function totals(items){const s=Array(16).fill(0),m={};for(const i of items){cons
 let week=[];
 const mealHtml=(m)=>{const t=totals(m.items),boost=m.items.filter(i=>!m.dish.items.some(([n])=>n===i.n));
   return`<h3>${m.name} · ${r(t[0])} kcal</h3><div style="font-weight:700;font-size:16px">${m.dish.name}</div><div class="mu">${m.dish.min} min · P ${r(t[1])} g · H ${r(t[2])} g · G ${r(t[3])} g</div><table>${m.items.map(i=>`<tr><td>${i.n}${prod(i.n)}</td><td>${i.g} g</td></tr>`).join('')}</table>
-  <details><summary style="padding:8px 0;color:var(--ac);font-weight:600">👩‍🍳 Cómo prepararlo</summary><ol>${m.dish.steps.map(x=>`<li>${x}</li>`).join('')}${boost.length?`<li>Para llegar a tu proteína, añade ${boost.map(i=>i.n.toLowerCase()).join(' y ')} como acompañamiento o postre.</li>`:''}</ol><div class="mu">Especias, ajo, limón, vinagre y sal al gusto.</div></details>`};
+  <div style="padding:10px 0 0;color:var(--ac);font-weight:700">👩‍🍳 Cómo prepararlo</div><ol style="margin:6px 0;padding-left:22px">${m.dish.steps.map(x=>`<li>${x}</li>`).join('')}${boost.length?`<li>Para llegar a tu proteína, añade ${boost.map(i=>i.n.toLowerCase()).join(' y ')} como acompañamiento o postre.</li>`:''}</ol><div class="mu">Especias, ajo, limón, vinagre y sal al gusto.</div>`};
 function renderMenu(){
   if(!S.p){$('menu').innerHTML=need;return}
   if(!week.length){$('menu').innerHTML='';return}
