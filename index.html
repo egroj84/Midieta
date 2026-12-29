@@ -64,7 +64,8 @@ nav button.on{background:var(--ac);color:var(--acx)}
 </section>
 
 <section id="s-obj"><div id="obj"></div></section>
-<section id="s-menu"><div class="card"><h2>Menú propuesto</h2><div class="row"><button id="gen1">Menú de un día</button><button class="sec" id="gen7">Semana + compra</button></div></div><div id="menu"></div></section>
+<section id="s-menu"><div class="card"><h2>Menú propuesto</h2><label>Supermercado<select id="shop"><option value="">Cualquiera</option><option value="mercadona">Mercadona</option><option value="carrefour">Carrefour</option><option value="dia">Dia</option><option value="alcampo">Alcampo</option><option value="aldi">Aldi</option></select></label>
+<div class="row"><button id="gen1">Menú de un día</button><button class="sec" id="gen7">Semana + compra</button></div></div><div id="menu"></div></section>
 
 <section id="s-guia"><div id="guia"></div></section>
 
@@ -209,30 +210,52 @@ night:{3:[['main',.4],['main',.35],['des',.25]],4:[['main',.35],['main',.3],['sn
 const find=n=>BASE.find(f=>f.n===n),okDiet=(f,d)=>d==='omni'||(d==='vege'?f.t!=='a':f.t==='g');
 const MAX={'Huevo':220,'Aceite de oliva virgen extra':45,'Aguacate':220,'Nueces':65,'Almendras':65,'Semillas de calabaza':50,'Soja texturizada (seca)':90,'Avena':120};
 // ajusta gramos minimizando el error de kcal, proteína, hidratos y grasa de la toma
-function solve(items,goal,diet){
+function solve(items,goal,diet,boost){
   const q=items.map(([n,x])=>({f:find(n),role:typeof x==='number'?null:x,g:typeof x==='number'?x:{P:100,C:60,G:10}[x]}));
   // refuerzo de proteína: solo se usa si la toma no llega
-  q.push({f:find(diet==='vega'?'Proteína vegetal en polvo':'Proteína de suero en polvo'),role:'B',g:0});
+  if(boost!==null)q.push({f:find(boost||(diet==='vega'?'Proteína vegetal en polvo':'Proteína de suero en polvo')),role:'B',g:0});
   const G=[(goal[1]*4+goal[2]*4+goal[3]*9),goal[1],goal[2],goal[3]],W=[3,2.5,1,1].map((w,k)=>w/Math.max(G[k],15)**2);
   for(let it=0;it<300;it++)for(const o of q){if(!o.role)continue;
     const tot=[0,1,2,3].map(k=>q.reduce((s,x)=>s+x.f.v[k]*x.g/100,0));
     let num=0,den=0;for(let k=0;k<4;k++){const a=o.f.v[k]/100;num+=W[k]*a*(G[k]-tot[k]);den+=W[k]*a*a}
     if(o.role==='B'){const a=o.f.v[1]/100;num-=.00002;den+=W[1]*a*a*.3}
-    const max=MAX[o.f.n]||{G:60,P:350,C:450,B:40}[o.role];
+    const max=MAX[o.f.n]||{G:60,P:350,C:450,B:o.f.n===CLARA?300:o.f.n===QUESO?300:40}[o.role];
     o.g=Math.max(0,Math.min(max,o.g+num/(den||1)))}
   return q.map(o=>({n:o.f.n,g:o.role?Math.round(o.g/5)*5:o.g})).filter(o=>o.g>0);
+}
+// producto de cada súper (nombres del comparador finditapp.es y catálogos consultados, diciembre 2026)
+const [POLLO,CLARA,QUESO,ATUN,AVENA,ARROZ,AOVE,MERLU]=['Pechuga de pollo (cruda)','Claras de huevo','Queso fresco batido 0%','Atún al natural (lata)','Avena','Arroz integral (crudo)','Aceite de oliva virgen extra','Merluza'];
+const SHOP={
+mercadona:{[POLLO]:'Pechugas de pollo enteras congeladas',[CLARA]:'Claras de huevo líquidas pasteurizadas',[QUESO]:'Queso fresco batido desnatado 0% m.g Hacendado',[ATUN]:'Atún listado al natural Hacendado',[AVENA]:'Copos de avena Brüggen',[ARROZ]:'Arroz integral largo Hacendado',[AOVE]:'Aceite de oliva virgen extra Hacendado',[MERLU]:'Merluza del Cabo abierta en libro','Tofu firme':'Tofu Hacendado','Soja texturizada (seca)':'Soja texturizada fina Hacendado','Semillas de calabaza':'Semillas de calabaza Hacendado'},
+carrefour:{[POLLO]:'Pechuga de pollo Carrefour El Mercado',[CLARA]:"Clara de huevo pasteurizada Carrefour Classic' 1 l",[QUESO]:'Queso fresco batido desnatado Carrefour Classic 500 g',[ATUN]:'Atún claro al natural Classic Carrefour 3 x 112 g',[AVENA]:'Copos de avena integral Original Carrefour 500 g',[ARROZ]:'Arroz redondo integral Carrefour 1 kg',[AOVE]:'Aceite de oliva virgen extra (cualquier marca de Carrefour)',[MERLU]:'Merluza volanta de lonja','Huevo':'Huevos frescos Carrefour El Mercado'},
+dia:{[POLLO]:'Pechuga de pollo Dia Nuestra Alacena',[CLARA]:'Claras de huevo pasteurizadas Ovonatur 500 ml',[QUESO]:'Queso fresco batido rico en proteínas Granja Rinya 400 g',[ATUN]:'Atún al natural Dia Mari Marinera 3 x 56 g',[AVENA]:'Copos de avena Gran Dia 500 g',[ARROZ]:'Arroz integral Arrozona de Dia 1 kg',[AOVE]:'Aceite de oliva virgen extra La Almazara del Olivar de Dia','Huevo':'Huevos frescos clase M Dia'},
+alcampo:{[POLLO]:'Pechugas de pollo ultracongeladas LAGO 1 kg',[CLARA]:'Clara de huevo FACILISSIMO 1 l',[ATUN]:'Atún al natural PRODUCTO ALCAMPO 130 g',[AVENA]:'Copos de avena integrales PRODUCTO ALCAMPO 500 g',[ARROZ]:'Arroz integral PRODUCTO ALCAMPO 1 kg',[AOVE]:'Aceite de oliva virgen extra FINCA CASA NUEVA'},
+aldi:{[QUESO]:'Queso fresco batido desnatado 0%',[ATUN]:'Atún claro al natural',[AVENA]:'Copos de avena gruesos',[ARROZ]:'Arroz integral',[AOVE]:'Aceite de oliva virgen extra'}};
+const SHOPN={mercadona:'Mercadona',carrefour:'Carrefour',dia:'Dia',alcampo:'Alcampo',aldi:'Aldi'};
+const FRESH=['Patata (cruda)','Boniato (crudo)','Plátano','Manzana','Naranja','Kiwi','Fresas','Tomate','Lechuga','Espinacas','Brócoli','Zanahoria','Pimiento rojo','Calabacín','Judías verdes','Champiñones','Aguacate'];
+const shop=()=>SHOP[$('shop').value];
+const prod=n=>{const s=shop();return s?`<div class="mu">${s[n]||(FRESH.includes(n)?'Fresco, del propio '+SHOPN[$('shop').value]:'Sin producto confirmado')}</div>`:''};
+// plantillas solo con productos confirmados del súper y frescos
+function shopOpts(type,diet){
+  const s=shop(),ok=n=>s[n]&&okDiet(find(n),diet),fat=s['Semillas de calabaza']?['Semillas de calabaza',AOVE]:[AOVE],out=[];
+  const veg=[['Brócoli','Zanahoria'],['Judías verdes','Tomate'],['Espinacas','Champiñones'],['Calabacín','Pimiento rojo'],['Lechuga','Tomate']];
+  if(type==='main')[POLLO,MERLU,ATUN,'Huevo','Tofu firme','Soja texturizada (seca)'].filter(ok).forEach((p,i)=>[ARROZ,'Patata (cruda)','Boniato (crudo)'].forEach((c,j)=>{const v=veg[(i+j)%5];out.push([[p,'P'],[c,'C'],[AOVE,'G'],[v[0],180],[v[1],100]])}));
+  if(type==='des')[QUESO,CLARA,'Huevo','Tofu firme'].filter(ok).forEach(p=>['Plátano','Kiwi','Fresas','Naranja'].forEach(f=>out.push([[p,'P'],[AVENA,'C'],[fat[0],'G'],[f,120]])));
+  if(type==='snack')[QUESO,'Tofu firme',ATUN].filter(ok).forEach(p=>['Manzana','Plátano','Fresas'].forEach(f=>out.push(p===ATUN?[[p,'P'],['Patata (cruda)',150],[AOVE,'G'],['Tomate',120]]:[[p,'P'],[f,150],[fat[0],'G']])));
+  return out;
 }
 function dayMenu(used){
   const p=S.p,t=plan(p),names=SHIFT[p.shift][p.meals];
   return SLOTS[p.shift][p.meals].map(([type,sh],i)=>{
-    let opts=T[type].filter(m=>m.every(([n])=>okDiet(find(n),p.diet)));
-    const fresh=opts.filter(o=>!used.has(o));if(fresh.length)opts=fresh;
-    const m=opts[Math.random()*opts.length|0];used.add(m);
-    return{name:names[i],items:solve(m,[0,t.prot*sh,t.carb*sh,t.fat*sh],p.diet)}});
+    const sh_=shop();
+    let opts=sh_?shopOpts(type,p.diet):T[type].filter(m=>m.every(([n])=>okDiet(find(n),p.diet)));
+    const fresh=opts.filter(o=>!used.has(JSON.stringify(o)));if(fresh.length)opts=fresh;
+    const m=opts[Math.random()*opts.length|0];used.add(JSON.stringify(m));
+    return{name:names[i],items:solve(m,[0,t.prot*sh,t.carb*sh,t.fat*sh],p.diet,sh_?[CLARA,QUESO].find(n=>sh_[n]&&okDiet(find(n),p.diet))||null:'')}});
 }
 function totals(items){const s=Array(16).fill(0),m={};for(const i of items){const f=i.food||foods().find(f=>f.n===i.n);if(!f)continue;for(let k=0;k<16;k++){s[k]+=(f.v[k]||0)*i.g/100}}return s}
 let week=[];
-const mealHtml=(m)=>{const s=totals(m.items);return`<h3>${m.name} · ${r(s[0])} kcal</h3><table>${m.items.map(i=>`<tr><td>${i.n}</td><td>${i.g} g</td></tr>`).join('')}</table>`};
+const mealHtml=(m)=>{const s=totals(m.items);return`<h3>${m.name} · ${r(s[0])} kcal</h3><table>${m.items.map(i=>`<tr><td>${i.n}${prod(i.n)}</td><td>${i.g} g</td></tr>`).join('')}</table>`};
 function renderMenu(){
   if(!S.p){$('menu').innerHTML=need;return}
   if(!week.length){$('menu').innerHTML='';return}
@@ -240,10 +263,11 @@ function renderMenu(){
   let h=week.map((d,n)=>{const s=totals(d.flatMap(m=>m.items));return`<div class="card"><h2>${week.length>1?'Día '+(n+1):'Tu día'}</h2><div class="mu">${r(s[0])} de ${r(t.kcal)} kcal · P ${r(s[1])}/${r(t.prot)} g · H ${r(s[2])}/${r(t.carb)} g · G ${r(s[3])}/${r(t.fat)} g</div>${d.map(mealHtml).join('')}
   <details><summary class="mu">Micronutrientes de este menú</summary>${MIC.map(m=>bar(m[0],s[m[2]],t.mic[m[0]],m[1])).join('')}</details><div class="row"><button class="sec" data-use="${n}">Copiar al diario de hoy</button></div></div>`}).join('');
   if(week.length>1){const sh={};week.flat().forEach(m=>m.items.forEach(i=>sh[i.n]=(sh[i.n]||0)+i.g));
-    h+=`<div class="card"><h2>Lista de la compra (7 días)</h2><table>${Object.keys(sh).sort((a,b)=>a.localeCompare(b,'es')).map(n=>`<tr><td>${n}</td><td>${sh[n]>=1000?r(sh[n]/1000,2)+' kg':sh[n]+' g'}</td></tr>`).join('')}</table></div>`}
-  $('menu').innerHTML=h+'<p class="mu">Cantidades en crudo salvo donde se indica. Valores nutricionales aproximados.</p>';
+    h+=`<div class="card"><h2>Lista de la compra (7 días)</h2><table>${Object.keys(sh).sort((a,b)=>a.localeCompare(b,'es')).map(n=>`<tr><td>${n}${prod(n)}</td><td>${sh[n]>=1000?r(sh[n]/1000,2)+' kg':sh[n]+' g'}</td></tr>`).join('')}</table></div>`}
+  $('menu').innerHTML=h+'<p class="mu">Cantidades en crudo salvo donde se indica. Valores nutricionales aproximados.'+(shop()?' Surtido consultado en diciembre de 2026: puede variar según la tienda.':'')+'</p>';
 }
-function gen(n){if(!S.p)return renderMenu();const used=new Set();week=[];for(let i=0;i<n;i++){if(used.size>10)used.clear();week.push(dayMenu(used))}renderMenu()}
+function gen(n){if(!S.p)return renderMenu();
+  if(shop()&&!['des','main','snack'].every(t=>shopOpts(t,S.p.diet).length)){week=[];$('menu').innerHTML=`<div class="warn">No tengo suficientes productos veganos confirmados en ${SHOPN[$('shop').value]}. Elige «Cualquiera» o Mercadona.</div>`;return}const used=new Set();week=[];for(let i=0;i<n;i++){if(used.size>10)used.clear();week.push(dayMenu(used))}renderMenu()}
 
 function fillFoods(){const v=$('food').value;$('food').innerHTML=foods().map((f,i)=>[f.n,i]).sort((a,b)=>a[0].localeCompare(b[0],'es')).map(([n,i])=>`<option value="${i}">${esc(n)}</option>`).join('');if(v)$('food').value=v}
 function renderDay(){
@@ -262,6 +286,7 @@ function loadForm(){if(S.p)F.forEach(k=>$(k).value=S.p[k]??$(k).value)}
 
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.s)};
 $('calc').onclick=()=>{const p=Object.fromEntries(F.map(k=>[k,$(k).value])),m=valid(p);$('err').textContent=m;if(m)return;S.p=p;S.adj=0;S.adjAt='';week=[];save();show('obj')};
+$('shop').value=S.shop||'';if($('shop').selectedIndex<0)$('shop').value='';$('shop').onchange=()=>{S.shop=$('shop').value;save();week=[];renderMenu()};
 $('gen1').onclick=()=>gen(1);$('gen7').onclick=()=>gen(7);
 $('menu').onclick=e=>{const n=e.target.dataset.use;if(n==null)return;(S.log[today()]??=[]).push(...week[n].flatMap(m=>m.items.map(i=>({...i}))));save();e.target.textContent='Copiado ✓';e.target.disabled=true};
 $('add').onclick=()=>{const g=+$('g').value,f=foods()[$('food').value];if(!(g>0)||!f)return;(S.log[$('date').value]??=[]).push({n:f.n,g});save();renderDay()};
@@ -324,9 +349,9 @@ $('imp').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text(
   S={p:d.p&&!valid(d.p)?d.p:null,log:Object.fromEntries(Object.entries(d.log).filter(([k])=>/^\d{4}-\d\d-\d\d$/.test(k)).map(([k,l])=>[k,clean(l)])),custom:d.custom.map(f=>({n:String(f.n),t:'a',v:f.v.map(num)})),weights:Object.fromEntries(Object.entries(d.weights||{}).filter(([k])=>/^\d{4}-\d\d-\d\d$/.test(k)).map(([k,w])=>[k,num(w)]))};
   S.waist=Object.fromEntries(Object.entries(d.waist||{}).filter(([k])=>/^\d{4}-\d\d-\d\d$/.test(k)).map(([k,w])=>[k,num(w)]));
   S.habits=Object.fromEntries(Object.entries(d.habits||{}).filter(([k])=>/^\d{4}-\d\d-\d\d$/.test(k)).map(([k,h])=>[k,{water:num(h.water),done:(h.done||[]).map(Boolean)}]));
-  S.adj=Math.max(-300,Math.min(300,num(d.adj)));S.adjAt=String(d.adjAt||'');S.target=num(d.target)||'';
+  S.shop=String(d.shop||'');S.adj=Math.max(-300,Math.min(300,num(d.adj)));S.adjAt=String(d.adjAt||'');S.target=num(d.target)||'';
   if(S.p&&!['day','night'].includes(S.p.shift))S.p.shift='day';
-  save();week=[];fillFoods();loadForm();$('bk').textContent='Copia importada.'}catch(x){$('bk').textContent='Ese archivo no es una copia válida.'}e.target.value=''};
+  save();week=[];fillFoods();loadForm();$('shop').value=S.shop;if($('shop').selectedIndex<0)$('shop').value='';$('bk').textContent='Copia importada.'}catch(x){$('bk').textContent='Ese archivo no es una copia válida.'}e.target.value=''};
 $('date').value=$('wd').value=today();fillFoods();loadForm();
 </script>
 </body>
